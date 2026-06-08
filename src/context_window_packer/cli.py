@@ -4,7 +4,7 @@ import sys
 
 from . import __version__
 from .config import load_config
-from .report import render_agent_pack, render_json, render_markdown
+from .report import render_agent_pack, render_bundle, render_json, render_markdown
 from .scanner import scan, scan_manifest
 from .selector import build_plan
 
@@ -18,7 +18,7 @@ def build_parser():
     parser.add_argument("--manifest", help="Text manifest with one path per line.")
     parser.add_argument("--config", help="JSON rule configuration.")
     parser.add_argument("--budget", type=int, default=8000, help="Token budget for selected context.")
-    parser.add_argument("--format", choices=["markdown", "json", "agent"], default="markdown", help="Output format.")
+    parser.add_argument("--format", choices=["markdown", "json", "agent", "bundle"], default="markdown", help="Output format.")
     parser.add_argument("--output", help="Write report to this path.")
     parser.add_argument("--check", action="store_true", help="Exit non-zero for findings, empty selection, or over-budget warnings.")
     parser.add_argument("--version", action="version", version=__version__)
@@ -37,6 +37,8 @@ def run(argv):
     plan = build_plan(candidates, config, args.budget)
     if args.format == "json":
         content = render_json(plan)
+    elif args.format == "bundle":
+        content = render_bundle(plan)
     elif args.format == "agent":
         content = render_agent_pack(plan)
     else:

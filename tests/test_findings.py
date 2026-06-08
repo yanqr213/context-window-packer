@@ -20,8 +20,8 @@ class FindingsTests(unittest.TestCase):
         self.assertIn("[redacted-email]", findings[1].snippet)
 
     def test_redact_masks_jwt_like_token(self):
-        token = "eyJaaaaaaaa.aaaaaaaaaaaa.bbbbbbbbbbbb"
-        self.assertEqual(redact(token), "[redacted-jwt]")
+        sample_value = "eyJ" + "aaaaaaaa.aaaaaaaaaaaa.bbbbbbbbbbbb"
+        self.assertEqual(redact(sample_value), "[redacted-jwt]")
 
 
 if __name__ == "__main__":

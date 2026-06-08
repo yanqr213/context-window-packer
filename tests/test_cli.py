@@ -34,6 +34,20 @@ class CliTests(unittest.TestCase):
         self.assertIn("# Agent Context Pack", content)
         self.assertIn("`app.py`", content)
 
+    def test_cli_writes_context_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write(os.path.join(tmp, "app.py"), "def run():\n    return 1\n")
+            output = os.path.join(tmp, "nested", "context-bundle.json")
+
+            code = run([tmp, "--format", "bundle", "--output", output])
+
+            with open(output, "r", encoding="utf-8") as handle:
+                data = json.load(handle)
+        self.assertEqual(code, 0)
+        self.assertEqual(data["metadata"]["generated_by"], "context-window-packer")
+        self.assertEqual(data["files"][0]["path"], "app.py")
+        self.assertIn("def run", data["files"][0]["content"])
+
     def test_check_fails_for_findings(self):
         with tempfile.TemporaryDirectory() as tmp:
             write(os.path.join(tmp, "app.py"), "secret: abcdabcdabcdabcd\n")

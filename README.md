@@ -31,6 +31,12 @@ context-window-packer . --budget 12000 --format json --output reports/context-pl
 context-window-packer . --budget 8000 --format agent --output reports/agent-context-pack.md
 ```
 
+生成标准 JSON context bundle，方便交给 `prompt-context-gate` 或其他工具继续检查：
+
+```bash
+context-window-packer . --budget 8000 --format bundle --output reports/context-bundle.json
+```
+
 只扫描清单中的文件：
 
 ```bash
@@ -94,7 +100,7 @@ context-window-packer . --config examples/rules.json --budget 8000 --check
 
 ## 输出解释
 
-Markdown、JSON 和 agent pack 都包含：
+Markdown、JSON、agent pack 和 bundle 输出都包含：
 
 - `budget` 与已使用 token。
 - 选中文件、估算 token、得分、摘要、入选原因。
@@ -106,6 +112,13 @@ Markdown、JSON 和 agent pack 都包含：
 这份报告的推荐用法是：先给 agent 选中文件，再按排除原因判断是否需要手动补充某个被预算排除的文件。
 
 `--format agent` 会生成更紧凑的 Markdown，包括复制顺序、安全提醒、被预算排除但可能相关的文件，以及一段可直接给 Codex / Claude Code / Cursor 使用的 prompt starter。
+
+`--format bundle` 会生成标准 JSON context bundle，包含已选文件的完整内容，以及预算、warnings 和安全 finding 元数据。它适合接到 `prompt-context-gate`：
+
+```bash
+context-window-packer . --manifest examples/manifest.txt --budget 8000 --format bundle --output reports/context-bundle.json
+prompt-context-gate check reports/context-bundle.json -r context-rules.json -f markdown
+```
 
 ## CI 用法
 
@@ -120,6 +133,7 @@ python -m unittest discover -s tests
 ```bash
 context-window-packer . --config examples/rules.json --budget 10000 --format json --output reports/context-plan.json --check
 context-window-packer . --config examples/rules.json --budget 10000 --format agent --output reports/agent-context-pack.md
+context-window-packer . --config examples/rules.json --budget 10000 --format bundle --output reports/context-bundle.json
 ```
 
 `--check` 适合防止明显敏感内容进入上下文准备流程。它不是合规审计工具。
@@ -160,6 +174,7 @@ python -m pip install -e .
 context-window-packer . --budget 8000 --format markdown --output reports/context-plan.md
 context-window-packer . --budget 12000 --format json --output reports/context-plan.json
 context-window-packer . --budget 8000 --format agent --output reports/agent-context-pack.md
+context-window-packer . --budget 8000 --format bundle --output reports/context-bundle.json
 context-window-packer . --manifest examples/manifest.txt --budget 6000
 context-window-packer . --config examples/rules.json --budget 8000 --check
 ```
@@ -192,7 +207,7 @@ For real agent workflows, set `--budget` to around 60% to 80% of the model conte
 
 ## Output Explanation
 
-Markdown, JSON, and agent pack reports include:
+Markdown, JSON, agent pack, and bundle outputs include:
 
 - Budget and used token estimate.
 - Selected files with token estimate, score, summary, and inclusion reasons.
@@ -204,6 +219,13 @@ Markdown, JSON, and agent pack reports include:
 Use the selected list as the first context bundle for your agent, then inspect excluded reasons to decide whether to manually add anything.
 
 `--format agent` produces a compact Markdown handoff with copy order, safety notes, over-budget files that may still matter, and a prompt starter for Codex, Claude Code, Cursor, or custom coding agents.
+
+`--format bundle` produces a standard JSON context bundle with full selected-file contents plus budget, warning, and safety-finding metadata. It is designed to feed tools such as `prompt-context-gate`:
+
+```bash
+context-window-packer . --manifest examples/manifest.txt --budget 8000 --format bundle --output reports/context-bundle.json
+prompt-context-gate check reports/context-bundle.json -r context-rules.json -f markdown
+```
 
 ## CI Usage
 
@@ -218,6 +240,7 @@ For your own repository:
 ```bash
 context-window-packer . --config examples/rules.json --budget 10000 --format json --output reports/context-plan.json --check
 context-window-packer . --config examples/rules.json --budget 10000 --format agent --output reports/agent-context-pack.md
+context-window-packer . --config examples/rules.json --budget 10000 --format bundle --output reports/context-bundle.json
 ```
 
 ## Limitations

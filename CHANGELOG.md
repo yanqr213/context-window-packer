@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-06-09
+
+- Added `--format bundle` to export selected files as a standard JSON context bundle.
+- Bundle output includes selected file contents plus metadata for budget, warnings, and safety findings.
+- Added tests and CI smoke coverage for context bundle generation.
+- Expanded Chinese and English README docs with bundle workflows and `prompt-context-gate` integration.
+
 ## 0.2.0 - 2026-06-08
 
 - Added `--format agent` to generate a compact Agent Context Pack.

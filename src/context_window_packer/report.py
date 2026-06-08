@@ -1,6 +1,42 @@
 import json
 
 
+def render_bundle(plan):
+    payload = {
+        "metadata": {
+            "generated_by": "context-window-packer",
+            "format": "context-bundle",
+            "budget": plan.budget,
+            "used_tokens": plan.used_tokens,
+            "selected_file_count": len(plan.selected),
+            "excluded_file_count": len(plan.excluded),
+            "warnings": list(plan.warnings),
+            "findings": [
+                {
+                    "kind": item.kind,
+                    "rule": item.rule,
+                    "path": item.path,
+                    "line": item.line,
+                    "severity": item.severity,
+                }
+                for item in plan.findings
+            ],
+        },
+        "files": [
+            {
+                "path": item.rel_path,
+                "content": item.text,
+                "tokens": item.token_count,
+                "characters": item.char_count,
+                "summary": item.summary,
+                "reasons": list(item.reasons),
+            }
+            for item in plan.selected
+        ],
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
 def render_json(plan):
     return json.dumps(plan.to_dict(), indent=2, ensure_ascii=False) + "\n"
 

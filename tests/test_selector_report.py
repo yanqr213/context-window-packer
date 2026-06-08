@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from context_window_packer.config import default_config
-from context_window_packer.report import render_agent_pack, render_json, render_markdown
+from context_window_packer.report import render_agent_pack, render_bundle, render_json, render_markdown
 from context_window_packer.scanner import scan
 from context_window_packer.selector import build_plan
 
@@ -42,12 +42,16 @@ class SelectorReportTests(unittest.TestCase):
 
             markdown = render_markdown(plan)
             agent_pack = render_agent_pack(plan)
+            bundle = json.loads(render_bundle(plan))
             data = json.loads(render_json(plan))
 
         self.assertIn("## Selected", markdown)
         self.assertIn("# Agent Context Pack", agent_pack)
         self.assertIn("## Copy Order", agent_pack)
         self.assertIn("## Safety Notes", agent_pack)
+        self.assertEqual(bundle["metadata"]["format"], "context-bundle")
+        self.assertEqual(bundle["files"][0]["path"], "app.py")
+        self.assertIn("secret:", bundle["files"][0]["content"])
         self.assertEqual(data["findings"][0]["kind"], "secret")
 
 
