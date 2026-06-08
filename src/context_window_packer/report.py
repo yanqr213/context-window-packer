@@ -5,6 +5,59 @@ def render_json(plan):
     return json.dumps(plan.to_dict(), indent=2, ensure_ascii=False) + "\n"
 
 
+def render_agent_pack(plan):
+    lines = [
+        "# Agent Context Pack",
+        "",
+        "## Budget",
+        "",
+        "- Budget: %s tokens" % plan.budget,
+        "- Used: %s tokens" % plan.used_tokens,
+        "- Selected files: %s" % len(plan.selected),
+        "- Excluded files: %s" % len(plan.excluded),
+        "",
+        "## Copy Order",
+        "",
+    ]
+    if not plan.selected:
+        lines.append("No files selected. Revisit the budget, allow rules, or manifest before asking an agent to work.")
+    for index, item in enumerate(plan.selected, start=1):
+        lines.extend(
+            [
+                "%s. `%s`" % (index, item.rel_path),
+                "   - Tokens: %s" % item.token_count,
+                "   - Why: %s" % "; ".join(item.reasons),
+                "   - Summary: %s" % item.summary,
+            ]
+        )
+    lines.extend(["", "## Safety Notes", ""])
+    if plan.findings:
+        lines.append("Review these findings before sharing context with a remote model:")
+        for finding in plan.findings:
+            lines.append("- `%s:%s` [%s/%s] %s" % (finding.path, finding.line, finding.kind, finding.rule, finding.snippet))
+    else:
+        lines.append("No secret or PII findings were detected by the built-in rules.")
+    if plan.warnings:
+        lines.extend(["", "## Warnings", ""])
+        for warning in plan.warnings:
+            lines.append("- %s" % warning)
+    lines.extend(["", "## Excluded But Maybe Relevant", ""])
+    over_budget = [item for item in plan.excluded if any("over budget" in reason for reason in item.excluded_reasons)]
+    for item in sorted(over_budget, key=lambda value: value.rel_path)[:10]:
+        lines.append("- `%s`: %s" % (item.rel_path, "; ".join(item.excluded_reasons)))
+    if not over_budget:
+        lines.append("- No over-budget files were excluded.")
+    lines.extend(
+        [
+            "",
+            "## Prompt Starter",
+            "",
+            "Use the files in the copy order above as the initial repository context. Ask for any excluded file only when it is needed for the task, and do not paste files with unresolved safety findings until they are reviewed or redacted.",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
 def render_markdown(plan):
     lines = []
     lines.append("# Context Window Packing Plan")

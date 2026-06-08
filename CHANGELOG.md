@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-06-08
+
+- Added `--format agent` to generate a compact Agent Context Pack.
+- Agent packs include copy order, token budget, selected-file summaries, safety notes, over-budget file hints, and a prompt starter for coding agents.
+- Added report and CLI tests for agent pack output.
+- Expanded Chinese and English README docs with agent pack workflows.
+- Added CI smoke coverage for agent pack generation.
+
 ## 0.1.0 - 2026-06-08
 
 - Initial local release.

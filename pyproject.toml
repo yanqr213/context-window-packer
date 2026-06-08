@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "context-window-packer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline CLI that builds context window packing plans for AI coding agents."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -28,6 +28,12 @@ classifiers = [
 
 [project.scripts]
 context-window-packer = "context_window_packer.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/yanqr213/context-window-packer"
+Repository = "https://github.com/yanqr213/context-window-packer"
+Issues = "https://github.com/yanqr213/context-window-packer/issues"
+Changelog = "https://github.com/yanqr213/context-window-packer/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

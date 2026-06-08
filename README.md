@@ -25,6 +25,12 @@ context-window-packer . --budget 8000 --format markdown --output reports/context
 context-window-packer . --budget 12000 --format json --output reports/context-plan.json
 ```
 
+生成可直接贴给 agent 的上下文包：
+
+```bash
+context-window-packer . --budget 8000 --format agent --output reports/agent-context-pack.md
+```
+
 只扫描清单中的文件：
 
 ```bash
@@ -88,7 +94,7 @@ context-window-packer . --config examples/rules.json --budget 8000 --check
 
 ## 输出解释
 
-Markdown 和 JSON 都包含：
+Markdown、JSON 和 agent pack 都包含：
 
 - `budget` 与已使用 token。
 - 选中文件、估算 token、得分、摘要、入选原因。
@@ -98,6 +104,8 @@ Markdown 和 JSON 都包含：
 - warnings，用于提示空选择、敏感发现、候选集超预算等状态。
 
 这份报告的推荐用法是：先给 agent 选中文件，再按排除原因判断是否需要手动补充某个被预算排除的文件。
+
+`--format agent` 会生成更紧凑的 Markdown，包括复制顺序、安全提醒、被预算排除但可能相关的文件，以及一段可直接给 Codex / Claude Code / Cursor 使用的 prompt starter。
 
 ## CI 用法
 
@@ -111,6 +119,7 @@ python -m unittest discover -s tests
 
 ```bash
 context-window-packer . --config examples/rules.json --budget 10000 --format json --output reports/context-plan.json --check
+context-window-packer . --config examples/rules.json --budget 10000 --format agent --output reports/agent-context-pack.md
 ```
 
 `--check` 适合防止明显敏感内容进入上下文准备流程。它不是合规审计工具。
@@ -150,6 +159,7 @@ context-window-packer . --config examples/rules.json --budget 10000 --format jso
 python -m pip install -e .
 context-window-packer . --budget 8000 --format markdown --output reports/context-plan.md
 context-window-packer . --budget 12000 --format json --output reports/context-plan.json
+context-window-packer . --budget 8000 --format agent --output reports/agent-context-pack.md
 context-window-packer . --manifest examples/manifest.txt --budget 6000
 context-window-packer . --config examples/rules.json --budget 8000 --check
 ```
@@ -182,7 +192,7 @@ For real agent workflows, set `--budget` to around 60% to 80% of the model conte
 
 ## Output Explanation
 
-Markdown and JSON reports include:
+Markdown, JSON, and agent pack reports include:
 
 - Budget and used token estimate.
 - Selected files with token estimate, score, summary, and inclusion reasons.
@@ -192,6 +202,8 @@ Markdown and JSON reports include:
 - Warnings for empty selection, sensitive findings, and over-budget candidate sets.
 
 Use the selected list as the first context bundle for your agent, then inspect excluded reasons to decide whether to manually add anything.
+
+`--format agent` produces a compact Markdown handoff with copy order, safety notes, over-budget files that may still matter, and a prompt starter for Codex, Claude Code, Cursor, or custom coding agents.
 
 ## CI Usage
 
@@ -205,6 +217,7 @@ For your own repository:
 
 ```bash
 context-window-packer . --config examples/rules.json --budget 10000 --format json --output reports/context-plan.json --check
+context-window-packer . --config examples/rules.json --budget 10000 --format agent --output reports/agent-context-pack.md
 ```
 
 ## Limitations

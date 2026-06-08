@@ -21,6 +21,19 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(data["selected"][0]["path"], "app.py")
 
+    def test_cli_writes_agent_pack(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write(os.path.join(tmp, "app.py"), "def run():\n    return 1\n")
+            output = os.path.join(tmp, "nested", "agent-pack.md")
+
+            code = run([tmp, "--format", "agent", "--output", output])
+
+            with open(output, "r", encoding="utf-8") as handle:
+                content = handle.read()
+        self.assertEqual(code, 0)
+        self.assertIn("# Agent Context Pack", content)
+        self.assertIn("`app.py`", content)
+
     def test_check_fails_for_findings(self):
         with tempfile.TemporaryDirectory() as tmp:
             write(os.path.join(tmp, "app.py"), "secret: abcdabcdabcdabcd\n")
