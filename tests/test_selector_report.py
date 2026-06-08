@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from context_window_packer.config import default_config
-from context_window_packer.report import render_agent_pack, render_bundle, render_json, render_markdown
+from context_window_packer.report import render_agent_pack, render_bundle, render_json, render_manifest, render_markdown
 from context_window_packer.scanner import scan
 from context_window_packer.selector import build_plan
 
@@ -53,6 +53,20 @@ class SelectorReportTests(unittest.TestCase):
         self.assertEqual(bundle["files"][0]["path"], "app.py")
         self.assertIn("secret:", bundle["files"][0]["content"])
         self.assertEqual(data["findings"][0]["kind"], "secret")
+
+    def test_manifest_output_can_be_reused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write(os.path.join(tmp, "app.py"), "def run():\n    return 1\n")
+            write(os.path.join(tmp, "notes.txt"), "plain notes\n" * 60)
+            config = default_config()
+            plan = build_plan(scan(tmp, config), config, budget=20)
+
+            manifest = render_manifest(plan)
+
+        self.assertIn("# context-window-packer manifest", manifest)
+        self.assertIn("app.py", manifest)
+        active_lines = [line for line in manifest.splitlines() if line and not line.startswith("#")]
+        self.assertEqual([item.rel_path for item in plan.selected], active_lines)
 
 
 def write(path, text):

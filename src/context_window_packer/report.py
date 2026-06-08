@@ -37,6 +37,39 @@ def render_bundle(plan):
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
+def render_manifest(plan):
+    lines = [
+        "# context-window-packer manifest",
+        "# Generated from a packing plan. Non-comment lines can be reused with --manifest.",
+        "# Budget: %s tokens" % plan.budget,
+        "# Used: %s tokens" % plan.used_tokens,
+        "# Selected files: %s" % len(plan.selected),
+        "# Excluded files: %s" % len(plan.excluded),
+    ]
+    if plan.warnings:
+        lines.append("# Warnings: %s" % "; ".join(plan.warnings))
+    lines.extend(["", "# Selected context files"])
+    if plan.selected:
+        for item in plan.selected:
+            lines.append(item.rel_path)
+    else:
+        lines.append("# No files selected. Adjust budget, allow rules, or manifest input.")
+
+    over_budget = [item for item in plan.excluded if any("over budget" in reason for reason in item.excluded_reasons)]
+    duplicate = [item for item in plan.excluded if item.duplicate_of]
+    finding_paths = {finding.path for finding in plan.findings}
+    sensitive = [item for item in plan.excluded if item.rel_path in finding_paths or item.findings]
+
+    lines.extend(["", "# Maybe relevant but excluded by budget"])
+    _append_commented_candidates(lines, over_budget[:20])
+    lines.extend(["", "# Excluded near-duplicates"])
+    _append_commented_candidates(lines, duplicate[:20])
+    lines.extend(["", "# Excluded files with safety findings"])
+    _append_commented_candidates(lines, sensitive[:20])
+    lines.append("")
+    return "\n".join(lines)
+
+
 def render_json(plan):
     return json.dumps(plan.to_dict(), indent=2, ensure_ascii=False) + "\n"
 
@@ -145,3 +178,16 @@ def render_markdown(plan):
     lines.append("")
     lines.append("Give the selected files to the agent first. Review findings before sharing content with remote services.")
     return "\n".join(lines) + "\n"
+
+
+def _append_commented_candidates(lines, candidates):
+    if not candidates:
+        lines.append("# none")
+        return
+    seen = set()
+    for item in candidates:
+        if item.rel_path in seen:
+            continue
+        seen.add(item.rel_path)
+        reasons = item.excluded_reasons or ["excluded"]
+        lines.append("# %s  # %s" % (item.rel_path, "; ".join(reasons)))

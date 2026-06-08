@@ -19,6 +19,12 @@ python -m pip install -e .
 context-window-packer . --budget 8000 --format markdown --output reports/context-plan.md
 ```
 
+也可以不安装命令，直接使用模块入口：
+
+```bash
+python -m context_window_packer . --budget 8000 --format manifest --output reports/context.manifest.txt
+```
+
 生成 JSON：
 
 ```bash
@@ -35,6 +41,13 @@ context-window-packer . --budget 8000 --format agent --output reports/agent-cont
 
 ```bash
 context-window-packer . --budget 8000 --format bundle --output reports/context-bundle.json
+```
+
+生成可复用 manifest，用于下一轮精确打包：
+
+```bash
+context-window-packer . --budget 8000 --format manifest --output reports/context.manifest.txt
+context-window-packer . --manifest reports/context.manifest.txt --budget 12000 --format bundle --output reports/context-bundle.json
 ```
 
 只扫描清单中的文件：
@@ -100,7 +113,7 @@ context-window-packer . --config examples/rules.json --budget 8000 --check
 
 ## 输出解释
 
-Markdown、JSON、agent pack 和 bundle 输出都包含：
+Markdown、JSON、agent pack、bundle 和 manifest 输出都包含或保留：
 
 - `budget` 与已使用 token。
 - 选中文件、估算 token、得分、摘要、入选原因。
@@ -120,6 +133,8 @@ context-window-packer . --manifest examples/manifest.txt --budget 8000 --format 
 prompt-context-gate check reports/context-bundle.json -r context-rules.json -f markdown
 ```
 
+`--format manifest` 会生成一份可直接复用的清单文件：非注释行是已选中的上下文文件；预算外但可能相关、近重复或有安全 finding 的文件会以注释保留，方便人工取消注释后进入下一轮打包。
+
 ## CI 用法
 
 仓库内置 GitHub Actions 工作流，会在 Python 3.9 到 3.12 上运行测试：
@@ -134,6 +149,7 @@ python -m unittest discover -s tests
 context-window-packer . --config examples/rules.json --budget 10000 --format json --output reports/context-plan.json --check
 context-window-packer . --config examples/rules.json --budget 10000 --format agent --output reports/agent-context-pack.md
 context-window-packer . --config examples/rules.json --budget 10000 --format bundle --output reports/context-bundle.json
+context-window-packer . --config examples/rules.json --budget 10000 --format manifest --output reports/context.manifest.txt
 ```
 
 `--check` 适合防止明显敏感内容进入上下文准备流程。它不是合规审计工具。
@@ -171,10 +187,12 @@ context-window-packer . --config examples/rules.json --budget 10000 --format bun
 
 ```bash
 python -m pip install -e .
+python -m context_window_packer . --budget 8000 --format manifest --output reports/context.manifest.txt
 context-window-packer . --budget 8000 --format markdown --output reports/context-plan.md
 context-window-packer . --budget 12000 --format json --output reports/context-plan.json
 context-window-packer . --budget 8000 --format agent --output reports/agent-context-pack.md
 context-window-packer . --budget 8000 --format bundle --output reports/context-bundle.json
+context-window-packer . --budget 8000 --format manifest --output reports/context.manifest.txt
 context-window-packer . --manifest examples/manifest.txt --budget 6000
 context-window-packer . --config examples/rules.json --budget 8000 --check
 ```
@@ -227,6 +245,8 @@ context-window-packer . --manifest examples/manifest.txt --budget 8000 --format 
 prompt-context-gate check reports/context-bundle.json -r context-rules.json -f markdown
 ```
 
+`--format manifest` writes a reusable manifest file. Non-comment lines are selected context files that can be passed back with `--manifest`; over-budget, near-duplicate, and safety-finding files are preserved as comments so a human can uncomment them for a second pass.
+
 ## CI Usage
 
 The included workflow runs unit tests on Python 3.9 through 3.12:
@@ -241,6 +261,7 @@ For your own repository:
 context-window-packer . --config examples/rules.json --budget 10000 --format json --output reports/context-plan.json --check
 context-window-packer . --config examples/rules.json --budget 10000 --format agent --output reports/agent-context-pack.md
 context-window-packer . --config examples/rules.json --budget 10000 --format bundle --output reports/context-bundle.json
+context-window-packer . --config examples/rules.json --budget 10000 --format manifest --output reports/context.manifest.txt
 ```
 
 ## Limitations

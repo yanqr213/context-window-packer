@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - 2026-06-09
+
+- Added `--format manifest` for reusable context manifests generated from packing plans.
+- Manifest output lists selected files as active entries and keeps over-budget, duplicate, or safety-sensitive candidates as comments for a second pass.
+- Added CLI, report, and CI smoke coverage for manifest output.
+- Expanded Chinese and English README documentation for manifest workflows.
+
 ## 0.3.0 - 2026-06-09
 
 - Added `--format bundle` to export selected files as a standard JSON context bundle.

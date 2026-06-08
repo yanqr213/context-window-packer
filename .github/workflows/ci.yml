@@ -23,4 +23,6 @@ jobs:
         run: |
           context-window-packer . --manifest examples/manifest.txt --budget 6000 --format agent --output reports/agent-context-pack.md
           context-window-packer . --manifest examples/manifest.txt --budget 6000 --format bundle --output reports/context-bundle.json
+          context-window-packer . --manifest examples/manifest.txt --budget 6000 --format manifest --output reports/context.manifest.txt
           python -m json.tool reports/context-bundle.json > /dev/null
+          test -s reports/context.manifest.txt
